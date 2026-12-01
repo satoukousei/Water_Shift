@@ -6,8 +6,8 @@ public class Move_Right : MonoBehaviour
     [Tooltip("InputActionを割り当て")]
     public InputActionReference playerActionRef;
 
-    [Tooltip("EnumListを割り当て")]
-    [SerializeField] private EnumList_Player playerState;
+    //[Tooltip("EnumListを割り当て")]
+    //[SerializeField] private EnumList_Player playerState;
 
     [Tooltip("移動速度")]
     [SerializeField] private float moveSpeed = 1f;
@@ -52,12 +52,12 @@ public class Move_Right : MonoBehaviour
         {
             return;
         }
-        var state = playerState.CurrentPlayerState;
-        if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
-        {
-            // 右方向に継続移動（速度は moveSpeed）
+        //var state = playerState.CurrentPlayerState;
+        //if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
+        //{
+        //    // 右方向に継続移動（速度は moveSpeed）
             playerModel.transform.position += new Vector3(moveSpeed * Time.deltaTime, 0f, 0f);
-        }
+        //}
     }
 
     private void OnMoveStarted(InputAction.CallbackContext ctx)

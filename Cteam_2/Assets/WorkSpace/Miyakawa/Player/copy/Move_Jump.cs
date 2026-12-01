@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class Move_Jump : MonoBehaviour
 {
@@ -12,8 +13,8 @@ public class Move_Jump : MonoBehaviour
     [Tooltip("InputActionを割り当て")]
     public InputActionReference playerActionRef;
 
-    [Tooltip("EnumListを割り当て")]
-    [SerializeField] private EnumList_Player playerState;
+    //[Tooltip("EnumListを割り当て")]
+    //[SerializeField] private EnumList_Player playerState;
 
     [Tooltip("Playerを割り当て")]
     [SerializeField] private GameObject playerModel;
@@ -22,7 +23,7 @@ public class Move_Jump : MonoBehaviour
     [SerializeField] private float jumpPower = 5f;
 
     [Tooltip("Rayの長さ")]
-    [SerializeField] private float rayLength = 0.1f;
+    [SerializeField] private float rayLength = 0.2f;
 
     private void Start()
     {
@@ -55,8 +56,14 @@ public class Move_Jump : MonoBehaviour
 
     void Update()
     {
-        isGrounded = Physics.Raycast(playerModel.transform.position,
+        isGrounded = Physics.Raycast(transform.position + new Vector3(0.0f, 0.1f, 0.0f),
                      Vector3.down, rayLength, groundLayer);
+
+        Debug.DrawRay(
+            transform.position,
+            Vector3.down * rayLength,
+            isGrounded ? Color.green : Color.red
+        );
 
         if (!isMoving)
         {
@@ -77,11 +84,11 @@ public class Move_Jump : MonoBehaviour
 
     private void OnJump()
     {
-        var state = playerState.CurrentPlayerState;
-        if (state != EnumList_Player.PlayerState.Water)
-        {
-            return;
-        }
+        //var state = playerState.CurrentPlayerState;
+        //if (state != EnumList_Player.PlayerState.Water)
+        //{
+        //    return;
+        //}
         if (!isGrounded)
         {
             return;
