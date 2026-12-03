@@ -12428,12 +12428,20 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6778622526716655417, guid: 9072704bd68eed0498dc37145f4aa87e, type: 3}
+      propertyPath: slideAngle
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 6778622526716655417, guid: 9072704bd68eed0498dc37145f4aa87e, type: 3}
       propertyPath: visualRoot
       value: 
       objectReference: {fileID: 982576848}
     - target: {fileID: 6778622526716655417, guid: 9072704bd68eed0498dc37145f4aa87e, type: 3}
       propertyPath: inertiaMove
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6778622526716655417, guid: 9072704bd68eed0498dc37145f4aa87e, type: 3}
+      propertyPath: rotateSpeed
+      value: 45
       objectReference: {fileID: 0}
     - target: {fileID: 6778622526716655417, guid: 9072704bd68eed0498dc37145f4aa87e, type: 3}
       propertyPath: slideMaxSpeed
@@ -12545,6 +12553,7 @@ MonoBehaviour:
   fallingEffectScale: {x: 1, y: 0.35, z: 1}
   footOffset: {x: 0, y: 0, z: 0}
   expandDuration: 0.25
+  particleSystems: []
   fallingEffectColor: {r: 1, g: 0.84705883, b: 0.2901961, a: 1}
   landingEffectColor: {r: 1, g: 0.83137256, b: 0, a: 1}
 --- !u!1001 &986612666
