@@ -1,0 +1,48 @@
+using UnityEngine;
+
+public class PlayerDamage : MonoBehaviour
+{
+    [SerializeField] private PlayerSize size;   // Inspectorで設定
+    [SerializeField] private float invincibleTime = 1.0f;
+
+    private float invincibleTimer = 0f;
+
+    private void Update()
+    {
+        if (invincibleTimer > 0f)
+        {
+            invincibleTimer -= Time.deltaTime;
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Damage"))
+        {
+            TakeDamage();
+        }
+    }
+
+    private void TakeDamage()
+    {
+        if (invincibleTimer > 0f)
+        {
+            return;
+        }
+
+        if (size.IsMin)
+        {
+            Die();
+            return;
+        }
+
+        size.Shrink();
+        invincibleTimer = invincibleTime;
+    }
+
+    private void Die()
+    {
+        Debug.Log("Game Over");
+        gameObject.SetActive(false);
+    }
+}
