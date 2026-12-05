@@ -1,100 +1,151 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
+    using UnityEngine;
+    using UnityEngine.InputSystem;
 
-public class Move_Jump : MonoBehaviour
-{
-    private LayerMask groundLayer;
-    private bool isGrounded;
-    private bool isMoving;
-
-    [SerializeField] private Rigidbody rb;
-
-    [Tooltip("InputActionを割り当て")]
-    public InputActionReference playerActionRef;
-
-    //[Tooltip("EnumListを割り当て")]
-    //[SerializeField] private EnumList_Player playerState;
-
-    [Tooltip("Playerを割り当て")]
-    [SerializeField] private GameObject playerModel;
-
-    [Tooltip("ジャンプ力")]
-    [SerializeField] private float jumpPower = 5f;
-
-    [Tooltip("Rayの長さ")]
-    [SerializeField] private float rayLength = 0.2f;
-
-    private void Start()
+    public class Move_Jump : MonoBehaviour
     {
-        groundLayer = LayerMask.GetMask("Ground"); // "Ground"レイヤーを取得
-    }
+        private LayerMask groundLayer;
+        private bool isGrounded;
+        private bool isJumpHeld;
+        private bool isJumpReleased;
 
-    private void OnEnable()
-    {
-        if (!Application.isPlaying)
+        [SerializeField] private Rigidbody rb;
+
+        [Tooltip("ジャンプ用のInputActionを割り当て")]
+        [SerializeField] private InputActionReference playerActionRef;
+
+        //[Tooltip("EnumListを割り当て")]
+        //[SerializeField] private EnumList_Player playerState;
+
+        [Tooltip("Playerを割り当て")]
+        [SerializeField] private GameObject playerModel;
+
+        [Header("ジャンプ設定")]
+        [Tooltip("最小ジャンプ力")]
+        [SerializeField] private float minJumpPower = 5.0f;
+
+        [Tooltip("最大ジャンプ力")]
+        [SerializeField] private float maxJumpPower = 12.0f;
+
+        [Tooltip("ジャンプ力の蓄積速度")]
+        [SerializeField] private float jumpChargeSpeed = 10.0f;
+
+        [Tooltip("Rayの長さ")]
+        [SerializeField] private float rayLength = 0.2f;
+
+        private float currentJumpPower;
+
+        private void Start()
         {
-            return;
-        }
-        var action = playerActionRef.action;
-        action.started += OnMoveStarted;
-        action.canceled += OnMoveCanceled;
-        action.Enable();
-    }
+            groundLayer = LayerMask.GetMask("Ground");
+            currentJumpPower = minJumpPower;
 
-    private void OnDisable()
-    {
-        if (playerActionRef == null)
+            if (rb == null)
+            {
+                rb = GetComponent<Rigidbody>();
+            }
+        }
+
+        private void OnEnable()
         {
-            return;
+            if (!Application.isPlaying || playerActionRef == null)
+            {
+                return;
+            }
+
+            InputAction action = playerActionRef.action;
+            action.started += OnMoveStarted;
+            action.canceled += OnMoveCanceled;
+            action.Enable();
         }
-        var action = playerActionRef.action;
-        action.started -= OnMoveStarted;
-        action.canceled -= OnMoveCanceled;
-        action.Disable();
-    }
 
-    void Update()
-    {
-        isGrounded = Physics.Raycast(transform.position + new Vector3(0.0f, 0.1f, 0.0f),
-                     Vector3.down, rayLength, groundLayer);
-
-        Debug.DrawRay(
-            transform.position,
-            Vector3.down * rayLength,
-            isGrounded ? Color.green : Color.red
-        );
-
-        if (!isMoving)
+        private void OnDisable()
         {
-            return;
+            if (playerActionRef == null)
+            {
+                return;
+            }
+
+            InputAction action = playerActionRef.action;
+            action.started -= OnMoveStarted;
+            action.canceled -= OnMoveCanceled;
+            action.Disable();
+
+            isJumpHeld = false;
+            isJumpReleased = false;
         }
-        OnJump();
-    }   
 
-    private void OnMoveStarted(InputAction.CallbackContext ctx)
-    {
-        isMoving = true;
-    }
-
-    private void OnMoveCanceled(InputAction.CallbackContext ctx)
-    {
-        isMoving = false;
-    }
-
-    private void OnJump()
-    {
-        //var state = playerState.CurrentPlayerState;
-        //if (state != EnumList_Player.PlayerState.Water)
-        //{
-        //    return;
-        //}
-        if (!isGrounded)
+        private void Update()
         {
-            return;
+            Vector3 rayOrigin = transform.position + new Vector3(0.0f, 0.1f, 0.0f);
+
+            isGrounded = Physics.Raycast(
+                rayOrigin,
+                Vector3.down,
+                rayLength,
+                groundLayer);
+
+            Debug.DrawRay(
+                rayOrigin,
+                Vector3.down * rayLength,
+                isGrounded ? Color.green : Color.red);
+
+            OnJump();
         }
-        Vector3 jump_vector = Vector3.up;
-        Vector3 jump_velocity = jump_vector * jumpPower;
-        rb.linearVelocity = jump_velocity;
+
+        /// <summary>
+        /// ジャンプボタンが押されたときに呼び出されます。
+        /// </summary>
+        private void OnMoveStarted(InputAction.CallbackContext ctx)
+        {
+            isJumpHeld = true;
+            isJumpReleased = false;
+        }
+
+        /// <summary>
+        /// ジャンプボタンが離されたときに呼び出されます。
+        /// </summary>
+        private void OnMoveCanceled(InputAction.CallbackContext ctx)
+        {
+            isJumpHeld = false;
+            isJumpReleased = true;
+        }
+
+        /// <summary>
+        /// ジャンプ力を蓄積し、ボタンを離したときにジャンプします。
+        /// </summary>
+        private void OnJump()
+        {
+            if (rb == null)
+            {
+                return;
+            }
+
+            if (!isGrounded)
+            {
+                currentJumpPower = minJumpPower;
+                isJumpReleased = false;
+                return;
+            }
+
+            // ジャンプボタンを押している間、ジャンプ力を蓄積します。
+            if (isJumpHeld)
+            {
+                currentJumpPower += jumpChargeSpeed * Time.deltaTime;
+                currentJumpPower = Mathf.Clamp(
+                    currentJumpPower,
+                    minJumpPower,
+                    maxJumpPower);
+            }
+
+            // ジャンプボタンを離した瞬間にジャンプします。
+            if (isJumpReleased)
+            {
+                Vector3 currentVelocity = rb.linearVelocity;
+                currentVelocity.y = currentJumpPower;
+                rb.linearVelocity = currentVelocity;
+
+                currentJumpPower = minJumpPower;
+                isJumpReleased = false;
+            }
+        }
     }
-}
