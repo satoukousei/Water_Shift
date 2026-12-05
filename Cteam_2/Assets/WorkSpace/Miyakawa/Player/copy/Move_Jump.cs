@@ -8,7 +8,9 @@
         private bool isJumpHeld;
         private bool isJumpReleased;
 
-        [SerializeField] private Rigidbody rb;
+        private float currentJumpPower;
+
+    [SerializeField] private Rigidbody rb;
 
         [Tooltip("ジャンプ用のInputActionを割り当て")]
         [SerializeField] private InputActionReference playerActionRef;
@@ -32,17 +34,11 @@
         [Tooltip("Rayの長さ")]
         [SerializeField] private float rayLength = 0.2f;
 
-        private float currentJumpPower;
-
         private void Start()
         {
             groundLayer = LayerMask.GetMask("Ground");
             currentJumpPower = minJumpPower;
 
-            if (rb == null)
-            {
-                rb = GetComponent<Rigidbody>();
-            }
         }
 
         private void OnEnable()
@@ -91,28 +87,16 @@
 
             OnJump();
         }
-
-        /// <summary>
-        /// ジャンプボタンが押されたときに呼び出されます。
-        /// </summary>
         private void OnMoveStarted(InputAction.CallbackContext ctx)
         {
             isJumpHeld = true;
             isJumpReleased = false;
         }
-
-        /// <summary>
-        /// ジャンプボタンが離されたときに呼び出されます。
-        /// </summary>
         private void OnMoveCanceled(InputAction.CallbackContext ctx)
         {
             isJumpHeld = false;
             isJumpReleased = true;
         }
-
-        /// <summary>
-        /// ジャンプ力を蓄積し、ボタンを離したときにジャンプします。
-        /// </summary>
         private void OnJump()
         {
             if (rb == null)
@@ -126,8 +110,6 @@
                 isJumpReleased = false;
                 return;
             }
-
-            // ジャンプボタンを押している間、ジャンプ力を蓄積します。
             if (isJumpHeld)
             {
                 currentJumpPower += jumpChargeSpeed * Time.deltaTime;
@@ -136,8 +118,6 @@
                     minJumpPower,
                     maxJumpPower);
             }
-
-            // ジャンプボタンを離した瞬間にジャンプします。
             if (isJumpReleased)
             {
                 Vector3 currentVelocity = rb.linearVelocity;
