@@ -1,103 +1,57 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.LowLevel;
+using UnityEngine.Splines;
+using UnityEngine.UIElements;
 
-/// <summary>
-/// 【目的】
-///  プレイヤーの行動をまとめています。
-/// 【使い方】
-///  プレイヤーの移動速度をmoveSpeedで変更することができます。
-///  キーボード(A/D)、ゲームパッド(左スティック/十字キー)で左右移動できます。
-///  状態変化をさせることができます(仮)。
-///  水状態でSpaceを押すことでジャンプできるようにしています(仮)。
-///  坂を下ることができます。
-///  〇坂の説明
-///  ・slideSpeedでプレイヤーが当たったときの坂を下る初速です。
-///  ・slideAccelerationでプレイヤーが坂にいる間毎秒その値だけ加速します。
-///  ・rotateSpeedで坂から地面に着地したときに毎秒ゆっくり角度を変えられます(数値が少ないほどゆっくり)。
-///  ・afterSlideSpeedで地面に着地したときに慣性をつけられます。
-///  ・stopSpeedでafterSlideSpeedから毎秒減速します。
-/// </summary>
-
-public class PlayerMove : MonoBehaviour
+public class IceSlide : MonoBehaviour
 {
-    private const float SlideAngleTolerance = 1f;
-    private const float SlopeHitTieTolerance = 0.05f;
-    private const float GroundRayStartOffset = 0.25f;
     private const float SlopeContactDistance = 0.4f;
+    private const float SlopeHitTieTolerance = 0.05f;
+    private const float SlideAngleTolerance = 1f;
+
+
     [SerializeField] public Rigidbody rb;
     [SerializeField] private EnumList_Player enumList_Player;
-    [SerializeField] private float moveSpeed;
-    [SerializeField] private float inertiaMove;
-    [SerializeField] private float rayDirection;
-    [SerializeField] private float slideMaxSpeed;
-    [SerializeField, Min(0f)] private float slideAcceleration = 4f;
-    [SerializeField] private float rotateSpeed;
-    [SerializeField, Range(0f, 89f)] private float slideAngle = 15f;
+    [SerializeField] private IceRotate IceRotate;
+    [SerializeField] private InputActionAssetController inputActionAssetController;
+    [SerializeField] private SoundEffectManager soundEffectManager;
     [SerializeField] private Transform playerRoot;
     [SerializeField] private Transform visualRoot;
-    [SerializeField] private float maxAngle = 90.0f;//マジックナンバーだったので直しました。
-    [Header("InputActionAssetControllerを指定")]
-    [SerializeField] private InputActionAssetController inputActionAssetController;
-    [Header("SE")]
-    [SerializeField] private SoundEffectManager soundEffectManager;
-    [SerializeField] private float slideSeInterval = 1.4f;
-    // Block transitions and brief raycast misses should not cancel sliding immediately.
     [SerializeField, Min(0f)] private float slideDetectionGracePeriod = 0.35f;
-    private float slideSeTimer;
+    [SerializeField, Min(0f)] private float slideAcceleration = 4f;
+    [SerializeField, Range(0f, 89f)] private float slideAngle = 15f;
+    [SerializeField] private float slideSeInterval = 1.4f;
+    [SerializeField] private float rotateSpeed;
+    [SerializeField] private float rayDirection;
+    [SerializeField] private float slideMaxSpeed;
     private float slideGraceTimer;
+    private float slideSeTimer;
     private float slideVelocityLogTimer;
-    private const float InputDeadzone = 0.2f;
-    private bool wasSliding;
-    private bool wasGrounded;
-    private Vector3 slideDirection;
-    private Vector3 slideSurfaceNormal = Vector3.up;
-    private Quaternion initialVisualRotation;
+    private const float GroundRayStartOffset = 0.25f;
+
 
     public bool isSlide = false;
-    public bool isIce => enumList_Player.CurrentPlayerState == EnumList_Player.PlayerState.Ice;
-
-    private Vector3 moveDirection;
-
-    // 氷状態に切り替える
-    public void IceRbSwitch()
-    {
-        if (rb != null)
-        {
-            rb.useGravity = true;
-
-        }
-    }
-
-    private RaycastHit currentGroundHit;
-    private bool hasGroundHit;
-    private Collider[] playerColliders;
-    private bool previousSlideState;
-    private bool hasLoggedSlideState;
-    private Collider previousHitCollider;
+    private bool wasSliding;
     private bool hasLoggedMissingReference;
+    private bool hasGroundHit;
+    private bool wasGrounded;
+    private bool hasLoggedSlideState;
+    private bool previousSlideState;
 
-    private void Awake()
-    {
-        // Ground checks should stay centered on the physics body, not the tilting visual child.
-        if (playerRoot == null)
-        {
-            playerRoot = rb != null ? rb.transform : transform;
-        }
-        if (visualRoot == null)
-        {
-            visualRoot = transform.Find("model_ice");
-        }
-        if (visualRoot == null)
-        {
-            visualRoot = transform;
-        }
-        initialVisualRotation = visualRoot.rotation;
-        // PlayerMove が Rigidbody の子に付いている構成では、Collider は兄弟や別の子にある。
-        // ルート配下すべてを自分のColliderとしてRaycast対象から外す。
-        Transform playerHierarchyRoot = rb != null ? rb.transform : transform.root;
-    }
 
-    private void Update()
+    private Collider previousHitCollider;
+    private Collider[] playerColliders;
+    private Quaternion initialVisualRotation;
+    private RaycastHit currentGroundHit;
+
+
+    private Vector3 slideSurfaceNormal = Vector3.up;
+    private Vector3 moveDirection;
+  
+
+    // Update is called once per frame
+    void Update()
     {
         if (inputActionAssetController != null)
         {
@@ -181,66 +135,6 @@ public class PlayerMove : MonoBehaviour
         {
             return;
         }
-
-        // キーボード(A/D)・ゲームパッド(左スティック/十字キー)の左右入力
-        float horizontal = GetHorizontalInput();
-        if (Mathf.Abs(horizontal) > 0f)
-        {
-            Vector3 velocity = rb.linearVelocity;
-            velocity.x += inertiaMove * horizontal;
-            velocity.x = Mathf.Clamp(velocity.x, -moveSpeed, moveSpeed);
-            rb.linearVelocity = velocity;
-        }
-    }
-
-    /// <summary>
-    /// キーボード(A/D)とゲームパッド(左スティック/十字キー)の横入力を -1〜1 で返します。
-    /// </summary>
-    private float GetHorizontalInput()
-    {
-        float horizontal = 0f;
-
-        // キーボード
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null)
-        {
-            if (keyboard.dKey.isPressed)
-            {
-                horizontal += 1f;
-            }
-            if (keyboard.aKey.isPressed)
-            {
-                horizontal -= 1f;
-            }
-        }
-
-        // ゲームパッド
-        Gamepad gamepad = Gamepad.current;
-        if (gamepad != null)
-        {
-            float stick = gamepad.leftStick.x.ReadValue();
-            if (Mathf.Abs(stick) >= InputDeadzone)
-            {
-                horizontal += stick;
-            }
-
-            horizontal += gamepad.dpad.x.ReadValue();
-        }
-
-        return Mathf.Clamp(horizontal, -1f, 1f);
-    }
-
-    /// <summary>
-    /// Rigidbody本体を回さず、PlayerMoveが付いた見た目側だけを接地面に合わせます。
-    /// </summary>
-    private void RotateVisualToSurface(Vector3 surfaceNormal)
-    {
-        if (surfaceNormal.sqrMagnitude < 0.001f)
-        {
-            return;
-        }
-        Quaternion slopeTilt = Quaternion.FromToRotation(Vector3.up, surfaceNormal.normalized);
-        visualRoot.rotation = slopeTilt * initialVisualRotation;
     }
 
     private bool TryGetGroundHit(out RaycastHit groundHit)
@@ -314,9 +208,16 @@ public class PlayerMove : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// 氷状態で坂を滑っている間、一定間隔で滑走SEを再生します。
-    /// </summary>
+    private void RotateVisualToSurface(Vector3 surfaceNormal)
+    {
+        if (surfaceNormal.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+        Quaternion slopeTilt = Quaternion.FromToRotation(Vector3.up, surfaceNormal.normalized);
+        visualRoot.rotation = slopeTilt * initialVisualRotation;
+    }
+
     private void UpdateSlideSe()
     {
         isSlide = true;
@@ -356,7 +257,7 @@ public class PlayerMove : MonoBehaviour
 
         // Update and FixedUpdate can run at different rates. Recheck the slope here
         // so a stale Update hit cannot keep projecting velocity after leaving the slope.
-        bool hasFixedGroundHit = TryGetGroundHit(out RaycastHit fixedGroundHit);
+        bool hasFixedGroundHit = IceRotate.TryGetGroundHit(out RaycastHit fixedGroundHit);
         bool isOnDetectedSlope = hasFixedGroundHit &&
                                  fixedGroundHit.collider.CompareTag("Slope") &&
                                  fixedGroundHit.distance <= SlopeContactDistance &&

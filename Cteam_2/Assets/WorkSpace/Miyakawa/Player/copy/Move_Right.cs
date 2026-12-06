@@ -55,9 +55,9 @@ public class Move_Right : MonoBehaviour
         //var state = playerState.CurrentPlayerState;
         //if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
         //{
-        //    // 右方向に継続移動（速度は moveSpeed）
+            // 右方向に継続移動（速度は moveSpeed）
             playerModel.transform.position += new Vector3(moveSpeed * Time.deltaTime, 0f, 0f);
-        //}
+       // }
     }
 
     private void OnMoveStarted(InputAction.CallbackContext ctx)

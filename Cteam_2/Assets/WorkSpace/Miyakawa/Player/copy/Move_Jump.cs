@@ -1,100 +1,103 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
+[RequireComponent(typeof(CharacterController))]
 public class Move_Jump : MonoBehaviour
 {
     private LayerMask groundLayer;
+    private CharacterController characterController;
+
     private bool isGrounded;
-    private bool isMoving;
-
-    [SerializeField] private Rigidbody rb;
-
-    [Tooltip("InputActionを割り当て")]
-    public InputActionReference playerActionRef;
+    private bool jumpRequested;
+    private float verticalVelocity;
 
     //[Tooltip("EnumListを割り当て")]
     //[SerializeField] private EnumList_Player playerState;
 
-    [Tooltip("Playerを割り当て")]
-    [SerializeField] private GameObject playerModel;
+    [Header("ジャンプ用InputActionを割り当て")]
+    [SerializeField] private InputActionReference jumpActionReference;
 
-    [Tooltip("ジャンプ力")]
+    [Header("ジャンプ力")]
     [SerializeField] private float jumpPower = 5f;
 
-    [Tooltip("Rayの長さ")]
-    [SerializeField] private float rayLength = 0.2f;
+    [Header("重力")]
+    [SerializeField] private float gravity = -20f;
 
-    private void Start()
+    [Header("接地判定用Rayの長さ")]
+    [SerializeField] private float rayLength = 0.1f;
+
+    private void Awake()
     {
-        groundLayer = LayerMask.GetMask("Ground"); // "Ground"レイヤーを取得
+        characterController = GetComponent<CharacterController>();
+        groundLayer = LayerMask.GetMask("Ground");
     }
 
     private void OnEnable()
     {
-        if (!Application.isPlaying)
+        if (jumpActionReference == null)
         {
             return;
         }
-        var action = playerActionRef.action;
-        action.started += OnMoveStarted;
-        action.canceled += OnMoveCanceled;
-        action.Enable();
+
+        jumpActionReference.action.started += OnJumpStarted;
+        jumpActionReference.action.Enable();
     }
 
     private void OnDisable()
     {
-        if (playerActionRef == null)
+        if (jumpActionReference == null)
         {
             return;
         }
-        var action = playerActionRef.action;
-        action.started -= OnMoveStarted;
-        action.canceled -= OnMoveCanceled;
-        action.Disable();
+
+        jumpActionReference.action.started -= OnJumpStarted;
+        jumpActionReference.action.Disable();
     }
 
-    void Update()
+    private void Update()
     {
-        isGrounded = Physics.Raycast(transform.position + new Vector3(0.0f, 0.1f, 0.0f),
-                     Vector3.down, rayLength, groundLayer);
+        UpdateGrounded();
+
+        if (isGrounded && verticalVelocity < 0f)
+        {
+            verticalVelocity = -2f;
+        }
+
+        if (jumpRequested && isGrounded)
+        {
+            verticalVelocity = jumpPower;
+        }
+
+        jumpRequested = false;
+
+        verticalVelocity += -gravity * Time.deltaTime;
+
+        Vector3 movement = Vector3.up * verticalVelocity * Time.deltaTime;
+        characterController.Move(movement);
+    }
+
+    private void UpdateGrounded()
+    {
+        Vector3 rayOrigin = transform.position
+            + Vector3.down * (characterController.height * 0.5f - 0.01f);
+
+        isGrounded = Physics.Raycast(
+            rayOrigin,
+            Vector3.down,
+            rayLength,
+            groundLayer,
+            QueryTriggerInteraction.Ignore
+        );
 
         Debug.DrawRay(
-            transform.position,
+            rayOrigin,
             Vector3.down * rayLength,
             isGrounded ? Color.green : Color.red
         );
-
-        if (!isMoving)
-        {
-            return;
-        }
-        OnJump();
-    }   
-
-    private void OnMoveStarted(InputAction.CallbackContext ctx)
-    {
-        isMoving = true;
     }
 
-    private void OnMoveCanceled(InputAction.CallbackContext ctx)
+    private void OnJumpStarted(InputAction.CallbackContext context)
     {
-        isMoving = false;
-    }
-
-    private void OnJump()
-    {
-        //var state = playerState.CurrentPlayerState;
-        //if (state != EnumList_Player.PlayerState.Water)
-        //{
-        //    return;
-        //}
-        if (!isGrounded)
-        {
-            return;
-        }
-        Vector3 jump_vector = Vector3.up;
-        Vector3 jump_velocity = jump_vector * jumpPower;
-        rb.linearVelocity = jump_velocity;
+        jumpRequested = true;
     }
 }

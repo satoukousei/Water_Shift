@@ -57,7 +57,7 @@ public class Move_Left : MonoBehaviour
         //if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
         //{
             playerModel.transform.position += new Vector3(-moveSpeed * Time.deltaTime, 0f, 0f);
-        //}
+       // }
     }
 
     private void OnMoveStarted(InputAction.CallbackContext ctx)
