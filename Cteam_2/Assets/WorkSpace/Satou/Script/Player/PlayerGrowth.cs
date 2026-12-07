@@ -3,7 +3,7 @@ using UnityEngine;
 public class PlayerGrowth : MonoBehaviour
 {
     [SerializeField] private PlayerSize size;   // Inspectorで設定
-    [SerializeField] private int cubesPerLevelUp = 2;
+    [SerializeField] private int cubesPerLevelUp = 1;
 
     private int cubeCount = 0;
 
