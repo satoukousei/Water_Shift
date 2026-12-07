@@ -4,6 +4,7 @@ public class PlayerDamage : MonoBehaviour
 {
     [SerializeField] private PlayerSize size;   // Inspectorで設定
     [SerializeField] private float invincibleTime = 1.0f;
+    [SerializeField] private PlayerFallPoint playerFallPoint;
 
     private float invincibleTimer = 0f;
 
@@ -43,6 +44,6 @@ public class PlayerDamage : MonoBehaviour
     private void Die()
     {
         Debug.Log("Game Over");
-        gameObject.SetActive(false);
+        playerFallPoint.spawnPlayer(this.gameObject);
     }
 }
