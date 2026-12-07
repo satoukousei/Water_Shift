@@ -1,103 +1,131 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
+    using UnityEngine;
+    using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CharacterController))]
-public class Move_Jump : MonoBehaviour
-{
-    private LayerMask groundLayer;
-    private CharacterController characterController;
-
-    private bool isGrounded;
-    private bool jumpRequested;
-    private float verticalVelocity;
-
-    //[Tooltip("EnumListを割り当て")]
-    //[SerializeField] private EnumList_Player playerState;
-
-    [Header("ジャンプ用InputActionを割り当て")]
-    [SerializeField] private InputActionReference jumpActionReference;
-
-    [Header("ジャンプ力")]
-    [SerializeField] private float jumpPower = 5f;
-
-    [Header("重力")]
-    [SerializeField] private float gravity = -20f;
-
-    [Header("接地判定用Rayの長さ")]
-    [SerializeField] private float rayLength = 0.1f;
-
-    private void Awake()
+    public class Move_Jump : MonoBehaviour
     {
-        characterController = GetComponent<CharacterController>();
-        groundLayer = LayerMask.GetMask("Ground");
-    }
+        private LayerMask groundLayer;
+        private bool isGrounded;
+        private bool isJumpHeld;
+        private bool isJumpReleased;
 
-    private void OnEnable()
-    {
-        if (jumpActionReference == null)
+        private float currentJumpPower;
+
+    [SerializeField] private Rigidbody rb;
+
+        [Tooltip("ジャンプ用のInputActionを割り当て")]
+        [SerializeField] private InputActionReference playerActionRef;
+
+        //[Tooltip("EnumListを割り当て")]
+        //[SerializeField] private EnumList_Player playerState;
+
+        [Tooltip("Playerを割り当て")]
+        [SerializeField] private GameObject playerModel;
+
+        [Header("ジャンプ設定")]
+        [Tooltip("最小ジャンプ力")]
+        [SerializeField] private float minJumpPower = 5.0f;
+
+        [Tooltip("最大ジャンプ力")]
+        [SerializeField] private float maxJumpPower = 12.0f;
+
+        [Tooltip("ジャンプ力の蓄積速度")]
+        [SerializeField] private float jumpChargeSpeed = 10.0f;
+
+        [Tooltip("Rayの長さ")]
+        [SerializeField] private float rayLength = 0.2f;
+
+        private void Start()
         {
-            return;
+            groundLayer = LayerMask.GetMask("Ground");
+            currentJumpPower = minJumpPower;
+
         }
 
-        jumpActionReference.action.started += OnJumpStarted;
-        jumpActionReference.action.Enable();
-    }
-
-    private void OnDisable()
-    {
-        if (jumpActionReference == null)
+        private void OnEnable()
         {
-            return;
+            if (!Application.isPlaying || playerActionRef == null)
+            {
+                return;
+            }
+
+            InputAction action = playerActionRef.action;
+            action.started += OnMoveStarted;
+            action.canceled += OnMoveCanceled;
+            action.Enable();
         }
 
-        jumpActionReference.action.started -= OnJumpStarted;
-        jumpActionReference.action.Disable();
-    }
-
-    private void Update()
-    {
-        UpdateGrounded();
-
-        if (isGrounded && verticalVelocity < 0f)
+        private void OnDisable()
         {
-            verticalVelocity = -2f;
+            if (playerActionRef == null)
+            {
+                return;
+            }
+
+            InputAction action = playerActionRef.action;
+            action.started -= OnMoveStarted;
+            action.canceled -= OnMoveCanceled;
+            action.Disable();
+
+            isJumpHeld = false;
+            isJumpReleased = false;
         }
 
-        if (jumpRequested && isGrounded)
+        private void Update()
         {
-            verticalVelocity = jumpPower;
+            Vector3 rayOrigin = transform.position + new Vector3(0.0f, 0.1f, 0.0f);
+
+            isGrounded = Physics.Raycast(
+                rayOrigin,
+                Vector3.down,
+                rayLength,
+                groundLayer);
+
+            Debug.DrawRay(
+                rayOrigin,
+                Vector3.down * rayLength,
+                isGrounded ? Color.green : Color.red);
+
+            OnJump();
         }
+        private void OnMoveStarted(InputAction.CallbackContext ctx)
+        {
+            isJumpHeld = true;
+            isJumpReleased = false;
+        }
+        private void OnMoveCanceled(InputAction.CallbackContext ctx)
+        {
+            isJumpHeld = false;
+            isJumpReleased = true;
+        }
+        private void OnJump()
+        {
+            if (rb == null)
+            {
+                return;
+            }
 
-        jumpRequested = false;
+            if (!isGrounded)
+            {
+                currentJumpPower = minJumpPower;
+                isJumpReleased = false;
+                return;
+            }
+            if (isJumpHeld)
+            {
+                currentJumpPower += jumpChargeSpeed * Time.deltaTime;
+                currentJumpPower = Mathf.Clamp(
+                    currentJumpPower,
+                    minJumpPower,
+                    maxJumpPower);
+            }
+            if (isJumpReleased)
+            {
+                Vector3 currentVelocity = rb.linearVelocity;
+                currentVelocity.y = currentJumpPower;
+                rb.linearVelocity = currentVelocity;
 
-        verticalVelocity += -gravity * Time.deltaTime;
-
-        Vector3 movement = Vector3.up * verticalVelocity * Time.deltaTime;
-        characterController.Move(movement);
+                currentJumpPower = minJumpPower;
+                isJumpReleased = false;
+            }
+        }
     }
-
-    private void UpdateGrounded()
-    {
-        Vector3 rayOrigin = transform.position
-            + Vector3.down * (characterController.height * 0.5f - 0.01f);
-
-        isGrounded = Physics.Raycast(
-            rayOrigin,
-            Vector3.down,
-            rayLength,
-            groundLayer,
-            QueryTriggerInteraction.Ignore
-        );
-
-        Debug.DrawRay(
-            rayOrigin,
-            Vector3.down * rayLength,
-            isGrounded ? Color.green : Color.red
-        );
-    }
-
-    private void OnJumpStarted(InputAction.CallbackContext context)
-    {
-        jumpRequested = true;
-    }
-}
