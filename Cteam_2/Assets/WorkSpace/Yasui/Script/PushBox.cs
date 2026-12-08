@@ -1,15 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// 氷状態のプレイヤーが、上から箱に接触したとき箱を壊すスクリプト。
+///　プレイヤーが箱を壊すようにできるスクリプト
 /// (押して動かす処理は ItemMove が担当)
 /// </summary>
 public class PushBox : MonoBehaviour
 {
-    [SerializeField] private EnumList_Player enumList_Player;
-    [SerializeField] private GameObject CrateBox;
-    [SerializeField] private Collider PlayerIceCollider;
-    [SerializeField] private Collider CrateCollider;
+    [SerializeField] private SizeChanger sizeChanger;
+    [SerializeField] private BoxAction boxAction;
+    [SerializeField] private GameObject CrateBox;         //壊される対象の箱を設定
+    [SerializeField] private Collider PlayerCollider;     //壊す(プレイヤーの当たり判定)を設定
+    [SerializeField] private Collider CrateCollider;      //壊される(箱の当たり判定)を設定
     [SerializeField] private Rigidbody PlayerRigidbody;
 
     private bool isPush = false;
@@ -17,25 +18,19 @@ public class PushBox : MonoBehaviour
 
     private void Update()
     {
-        if (PlayerIceCollider == null ||
-            CrateCollider == null ||
-            PlayerRigidbody == null ||
-            enumList_Player == null)
-        {
-            canBreak = false;
-            return;
-        }
 
         // 箱の上面からプレイヤーの底面までの高さ
         float height =
-            PlayerIceCollider.bounds.min.y - CrateCollider.bounds.max.y;
+            PlayerCollider.bounds.min.y - CrateCollider.bounds.max.y;
 
+        //プレイヤーの下側に作る
         Vector3 rayOrigin = new Vector3(
-            PlayerIceCollider.bounds.center.x,
-            PlayerIceCollider.bounds.min.y + 0.05f,
-            PlayerIceCollider.bounds.center.z
+            PlayerCollider.bounds.center.x,
+            PlayerCollider.bounds.min.y + 0.05f,
+            PlayerCollider.bounds.center.z
         );
 
+        //プレイヤーの下側からRayをとばして初めに当たったオブジェクトの判定をする
         bool isFirstCrateBelow =
             Physics.Raycast(
                 rayOrigin,
@@ -45,14 +40,9 @@ public class PushBox : MonoBehaviour
             ) &&
             hit.collider.gameObject == CrateCollider.gameObject;
 
-        bool isIce =
-            enumList_Player.CurrentPlayerState ==
-            EnumList_Player.PlayerState.Ice;
-
-        if (!isPush &&
-            isFirstCrateBelow &&
-            height >= 1.5f &&
-            isIce)
+        //箱が押されていないかつ触れた最初の箱でかつ高さが3m以上かつ中、大のサイズのときに箱を壊せるようにする
+        if (!isPush && isFirstCrateBelow && height >= 3.0f && sizeChanger.PlayerSize == 1 ||
+            !isPush && isFirstCrateBelow && height >= 3.0f && sizeChanger.PlayerSize == 2)
         {
             canBreak = true;
         }
@@ -60,45 +50,20 @@ public class PushBox : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsPlayerCollider(other))
-        {
-            return;
-        }
-        if (canBreak &&
-            !isPush &&
-            enumList_Player != null &&
-            enumList_Player.CurrentPlayerState ==
-            EnumList_Player.PlayerState.Ice)
+        //壊せる状態の時にプレイヤーのコライダーが箱の上面に触れたら箱を壊す
+        if (canBreak && other == PlayerCollider)
         {
             isPush = true;
-            canBreak = false;
-
-            if (CrateBox != null)
-            {
-                CrateBox.SetActive(false);
-            }
-        }
-        else
-        {
-            canBreak = false;
+            CrateBox.SetActive(false);
         }
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (IsPlayerCollider(other))
+        //プレイヤー以外なら箱を壊せないようにする
+        if (other != PlayerCollider)
         {
             canBreak = false;
         }
-    }
-
-    private bool IsPlayerCollider(Collider other)
-    {
-        if (other == PlayerIceCollider)
-        {
-            return true;
-        }
-        return PlayerRigidbody != null &&
-               other.attachedRigidbody == PlayerRigidbody;
     }
 }
