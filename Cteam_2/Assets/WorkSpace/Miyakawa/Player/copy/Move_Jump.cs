@@ -80,11 +80,6 @@
                 rayLength,
                 groundLayer);
 
-            Debug.DrawRay(
-                rayOrigin,
-                Vector3.down * rayLength,
-                isGrounded ? Color.green : Color.red);
-
             OnJump();
         }
         private void OnMoveStarted(InputAction.CallbackContext ctx)
