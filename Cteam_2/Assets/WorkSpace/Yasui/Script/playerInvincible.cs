@@ -13,9 +13,9 @@ public class playerInvincible : MonoBehaviour
         
     }
 
-    // Update is called once per frame
     void Update()
     {
+        //仮にダメージ判定を作る(Enterキー)
         if (Keyboard.current.enterKey.wasPressedThisFrame)
         {
             float currentHP = playerHP;
@@ -28,6 +28,7 @@ public class playerInvincible : MonoBehaviour
             isInvincible = true;
         }
 
+        //無敵時間の処理
         if (isInvincible)
         {
             curentTime += Time.deltaTime;
