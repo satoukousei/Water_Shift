@@ -21,7 +21,7 @@ GameObject:
   - component: {fileID: 1524587610994669046}
   - component: {fileID: 3451120886501377248}
   m_Layer: 0
-  m_Name: Sphere
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -178,6 +178,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGrowth
   size: {fileID: 5791918739640716833}
   cubesPerLevelUp: 1
+  respawnTime: 5
 --- !u!114 &1505791621817591483
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,7 +212,7 @@ MonoBehaviour:
   minJumpPower: 5
   maxJumpPower: 12
   jumpChargeSpeed: 10
-  rayLength: 0.5
+  rayLength: 0.6
 --- !u!114 &6802375949883426347
 MonoBehaviour:
   m_ObjectHideFlags: 0
