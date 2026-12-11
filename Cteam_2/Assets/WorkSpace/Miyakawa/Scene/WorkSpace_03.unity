@@ -1195,8 +1195,56 @@ PrefabInstance:
       value: PlayerParent2
       objectReference: {fileID: 0}
     - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: jumpForce
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: rayLength
       value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: _rigidbody
+      value: 
+      objectReference: {fileID: 7476809056814939892}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: jumpAction
+      value: 
+      objectReference: {fileID: 4738413763807401727, guid: beb278614d079d14d86d7c1ec372dbe8, type: 3}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: maxHoldTime
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: jumpVelocity
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: maxJumpPower
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: Ground.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: holdJumpForce
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: accelerationTime
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: jumpCutMultiplier
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: groundLayer.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: gravityAcceleration
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 5562539348855480401, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1204,7 +1252,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5562539348855480401, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.86
+      value: -4.35
       objectReference: {fileID: 0}
     - target: {fileID: 5562539348855480401, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1291,6 +1339,18 @@ PrefabInstance:
       propertyPath: playerModel
       value: 
       objectReference: {fileID: 4568906439364898334}
+    - target: {fileID: 2392376263535943273, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
+      propertyPath: maxMovePower
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 2392376263535943273, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
+      propertyPath: moveChargeSpeed
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2392376263535943273, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
+      propertyPath: accelerationTime
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 4214940328171432587, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
       propertyPath: rb
       value: 
@@ -1323,6 +1383,14 @@ PrefabInstance:
       propertyPath: playerModel
       value: 
       objectReference: {fileID: 4568906439364898334}
+    - target: {fileID: 5953177502967846009, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
+      propertyPath: maxMovePower
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5953177502967846009, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
+      propertyPath: accelerationTime
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 8007741964947797512, guid: 5d0a756b330f71848a59522dacc797e6, type: 3}
       propertyPath: Goal.m_PersistentCalls.m_Calls.Array.size
       value: 1

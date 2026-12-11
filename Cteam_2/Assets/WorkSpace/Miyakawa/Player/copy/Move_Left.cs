@@ -3,28 +3,27 @@ using UnityEngine.InputSystem;
 
 public class Move_Left : MonoBehaviour
 {
-    [Tooltip("InputActionを割り当て")]
+    [Header("InputActionを割り当て")]
     public InputActionReference playerActionRef;
 
-    //[Tooltip("EnumListを割り当て")]
-    //[SerializeField] private EnumList_Player playerState;
+    [Header("最大移動速度")]
+    [SerializeField] private float maxMovePower = 1f;
 
-    [Tooltip("移動速度")]
-    [SerializeField] private float moveSpeed = 1f;
+    [Header("最大速度に到達するまでの時間")]
+    [SerializeField] private float accelerationTime = 10.0f;
 
-    [Tooltip("Playerを割り当て")]
+    [Header("Playerを割り当て")]
     [SerializeField] private GameObject playerModel;
 
     private bool isMoving;
+    private float currentMovePower;
+    private float minMovePower = 0f;
 
     private void OnEnable()
     {
         if (!Application.isPlaying) return;
 
-        if (playerActionRef == null)
-        {
-            return;
-        }
+        if (playerActionRef == null) return;
 
         var action = playerActionRef.action;
         action.started += OnMoveStarted;
@@ -46,6 +45,8 @@ public class Move_Left : MonoBehaviour
     {
         if (!isMoving)
         {
+            currentMovePower = 0f;
+            minMovePower = 0f;
             return;
         }
         if (playerModel == null)
@@ -53,11 +54,26 @@ public class Move_Left : MonoBehaviour
             return;
         }
 
-        //var state = playerState.CurrentPlayerState;
-        //if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
-        //{
-            playerModel.transform.position += new Vector3(-moveSpeed * Time.deltaTime, 0f, 0f);
-       // }
+        if (accelerationTime <= 0.0f)
+        {
+            currentMovePower = maxMovePower;
+        }
+        else
+        {
+            // 指定した時間で最大速度まで加速します。
+            float acceleration = maxMovePower / accelerationTime;
+
+            currentMovePower += acceleration * Time.deltaTime;
+            currentMovePower = Mathf.Clamp(
+                currentMovePower,
+                minMovePower,
+                maxMovePower);
+        }
+
+        playerModel.transform.position += new Vector3(
+            -currentMovePower * Time.deltaTime,
+            0.0f,
+            0.0f);
     }
 
     private void OnMoveStarted(InputAction.CallbackContext ctx)
@@ -70,3 +86,13 @@ public class Move_Left : MonoBehaviour
         isMoving = false;
     }
 }
+
+// 状態変化を条件付けするためのコード
+//
+//[Tooltip("EnumListを割り当て")]
+//[SerializeField] private EnumList_Player playerState;
+//
+//var state = playerState.CurrentPlayerState;
+//if (state == EnumList_Player.PlayerState.Water || state == EnumList_Player.PlayerState.Ice)
+//{
+// }

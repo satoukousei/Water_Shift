@@ -1,131 +1,108 @@
-    using UnityEngine;
-    using UnityEngine.InputSystem;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
-    public class Move_Jump : MonoBehaviour
-    {
-        private LayerMask groundLayer;
-        private bool isGrounded;
-        private bool isJumpHeld;
-        private bool isJumpReleased;
+[RequireComponent(typeof(Rigidbody))]
+public class Move_Jump : MonoBehaviour
+{
+    [Header("ジャンプ力")]
+    [SerializeField] private float jumpForce = 5f;
 
-        private float currentJumpPower;
+    [Header("可変ジャンプ力")]
+    [SerializeField] private float holdJumpForce = 15f;
 
+    [Header("可変ジャンプ時間")]
+    [SerializeField] private float maxHoldTime = 0.2f;
+
+    [Header("接地判定")]
     [SerializeField] private Rigidbody rb;
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private float rayLength = 0.2f;
 
-        [Tooltip("ジャンプ用のInputActionを割り当て")]
-        [SerializeField] private InputActionReference playerActionRef;
+    [Header("InputActionを割り当て")]
+    [SerializeField] private InputActionReference playerActionRef;
 
-        //[Tooltip("EnumListを割り当て")]
-        //[SerializeField] private EnumList_Player playerState;
+    private bool isGrounded;
+    private bool isJumping;
+    private bool hasJumped;
+    private bool jumpPressed;
 
-        [Tooltip("Playerを割り当て")]
-        [SerializeField] private GameObject playerModel;
+    private float holdTimer;
 
-        [Header("ジャンプ設定")]
-        [Tooltip("最小ジャンプ力")]
-        [SerializeField] private float minJumpPower = 5.0f;
+    private void OnEnable()
+    {
+        if (!Application.isPlaying) return;
+        if (playerActionRef == null) return;
 
-        [Tooltip("最大ジャンプ力")]
-        [SerializeField] private float maxJumpPower = 12.0f;
+        var action = playerActionRef.action;
 
-        [Tooltip("ジャンプ力の蓄積速度")]
-        [SerializeField] private float jumpChargeSpeed = 10.0f;
+        action.started += OnJumpStarted;
+        action.canceled += OnJumpCanceled;
+        action.Enable();
+    }
 
-        [Tooltip("Rayの長さ")]
-        [SerializeField] private float rayLength = 0.2f;
+    private void OnDisable()
+    {
+        if (playerActionRef == null) return;
 
-        private void Start()
+        var action = playerActionRef.action;
+
+        action.started -= OnJumpStarted;
+        action.canceled -= OnJumpCanceled;
+        action.Disable();
+    }
+
+    private void Update()
+    {
+        Vector3 rayOrigin = transform.position + Vector3.up * 0.1f;
+
+        isGrounded = Physics.Raycast(
+            rayOrigin,
+            Vector3.down,
+            rayLength,
+            groundLayer);
+
+        if (isGrounded)
         {
-            groundLayer = LayerMask.GetMask("Ground");
-            currentJumpPower = minJumpPower;
-
-        }
-
-        private void OnEnable()
-        {
-            if (!Application.isPlaying || playerActionRef == null)
-            {
-                return;
-            }
-
-            InputAction action = playerActionRef.action;
-            action.started += OnMoveStarted;
-            action.canceled += OnMoveCanceled;
-            action.Enable();
-        }
-
-        private void OnDisable()
-        {
-            if (playerActionRef == null)
-            {
-                return;
-            }
-
-            InputAction action = playerActionRef.action;
-            action.started -= OnMoveStarted;
-            action.canceled -= OnMoveCanceled;
-            action.Disable();
-
-            isJumpHeld = false;
-            isJumpReleased = false;
-        }
-
-        private void Update()
-        {
-            Vector3 rayOrigin = transform.position + new Vector3(0.0f, 0.1f, 0.0f);
-
-            isGrounded = Physics.Raycast(
-                rayOrigin,
-                Vector3.down,
-                rayLength,
-                groundLayer);
-
-            Debug.DrawRay(
-                rayOrigin,
-                Vector3.down * rayLength,
-                isGrounded ? Color.green : Color.red);
-
-            OnJump();
-        }
-        private void OnMoveStarted(InputAction.CallbackContext ctx)
-        {
-            isJumpHeld = true;
-            isJumpReleased = false;
-        }
-        private void OnMoveCanceled(InputAction.CallbackContext ctx)
-        {
-            isJumpHeld = false;
-            isJumpReleased = true;
-        }
-        private void OnJump()
-        {
-            if (rb == null)
-            {
-                return;
-            }
-
-            if (!isGrounded)
-            {
-                currentJumpPower = minJumpPower;
-                isJumpReleased = false;
-                return;
-            }
-            if (isJumpHeld)
-            {
-                currentJumpPower += jumpChargeSpeed * Time.deltaTime;
-                currentJumpPower = Mathf.Clamp(
-                    currentJumpPower,
-                    minJumpPower,
-                    maxJumpPower);
-            }
-            if (isJumpReleased)
-            {
-                Vector3 currentVelocity = rb.linearVelocity;
-                currentVelocity.y = currentJumpPower;
-                rb.linearVelocity = currentVelocity;
-
-                currentJumpPower = minJumpPower;
-                isJumpReleased = false;
-            }
+            hasJumped = false;
         }
     }
+
+    private void FixedUpdate()
+    {
+        // ジャンプ開始
+        if (jumpPressed && isGrounded && !hasJumped)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+
+            hasJumped = true;
+            jumpPressed = false;
+
+            holdTimer = 0f;
+        }
+
+        // 可変ジャンプ
+        if (hasJumped &&
+            isJumping &&
+            holdTimer < maxHoldTime)
+        {
+            rb.AddForce(
+                Vector3.up * holdJumpForce,
+                ForceMode.Force);
+
+            holdTimer += Time.fixedDeltaTime;
+        }
+    }
+
+    private void OnJumpStarted(InputAction.CallbackContext ctx)
+    {
+        isJumping = true;
+        jumpPressed = true;
+    }
+
+    private void OnJumpCanceled(InputAction.CallbackContext ctx)
+    {
+        isJumping = false;
+    }
+}
+
+
