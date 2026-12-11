@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -19,22 +18,37 @@ public class PlayerFallPoint : MonoBehaviour
     [SerializeField, Header("プレイヤーRigidbody")]
     private Rigidbody playerRigidbody = null;
 
+    [SerializeField, Header("プレイヤーが最小であるときのint")]
+    private int playerMinLevel = 0;
+
+    private PlayerSize playerSize = null;
+
     /// <summary>
     /// 接触したオブジェクトがPlayerTagを所持している場合設定された場所に処理を行う
     /// </summary>
-    /// 
-    [SerializeField, Header("プレイヤーSize参照")]
-    private PlayerSize size;
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.CompareTag("Player"))
         {
             playerRigidbody = other.GetComponent<Rigidbody>();
-            spawnPlayer(other.gameObject);
+            playerSize = other.GetComponent<PlayerSize>();
+
+            if(playerSize == null)
+            {
+#if UNITY_EDITOR
+                Debug.LogWarning("プレイヤーの状態を取得できませんでした");
+#endif
+                return;
+            }
+
+            if(playerSize.Level > playerMinLevel)
+            {
+                spawnPlayer(other.gameObject);
+            }
 
             //ここにHPを管理している場所にダメージ判定を送る関数を差し込む
-            size.Shrink();
+            
         }
     }
 
@@ -42,7 +56,7 @@ public class PlayerFallPoint : MonoBehaviour
     /// プレイヤー速度を初期化し、設定された場所にプレイヤーをスポーンさせます
     /// </summary>
     /// <param name="player">プレイヤーオブジェクト</param>
-    public void spawnPlayer(GameObject player)
+    private void spawnPlayer(GameObject player)
     {
         if(playerRigidbody != null)
         {
