@@ -44,7 +44,7 @@ public class PlayerFallPoint : MonoBehaviour
 
             if(playerSize.Level > playerMinLevel)
             {
-                spawnPlayer(other.gameObject);
+                PlayerSpawn(other.gameObject);
             }
 
             //ここにHPを管理している場所にダメージ判定を送る関数を差し込む
@@ -56,7 +56,7 @@ public class PlayerFallPoint : MonoBehaviour
     /// プレイヤー速度を初期化し、設定された場所にプレイヤーをスポーンさせます
     /// </summary>
     /// <param name="player">プレイヤーオブジェクト</param>
-    private void spawnPlayer(GameObject player)
+    public void PlayerSpawn(GameObject player)
     {
         if(playerRigidbody != null)
         {

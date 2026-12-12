@@ -44,6 +44,6 @@ public class PlayerDamage : MonoBehaviour
     private void Die()
     {
         Debug.Log("Game Over");
-        playerFallPoint.spawnPlayer(this.gameObject);
+        playerFallPoint.PlayerSpawn(this.gameObject);
     }
 }
