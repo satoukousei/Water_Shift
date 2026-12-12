@@ -62,9 +62,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2817163834381608803}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2835923392427920307}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
       insertIndex: -1
@@ -75,25 +72,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9154950067717449905}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4442558648654098836}
   m_SourcePrefab: {fileID: 100100000, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
 --- !u!1 &8340019243698282169 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a7866a35fe9e324419c186ca2fb0fa6e, type: 3}
   m_PrefabInstance: {fileID: 9186457589603623912}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2817163834381608803
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8340019243698282169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be4f8d56c5df9674489ad2db81a73b1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemMove
-  pushBox: {fileID: 2835923392427920307}
 --- !u!114 &2835923392427920307
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106,14 +93,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03e0b34106f20f94d9ad46522d458081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PushBox
-  enumList_Player: {fileID: 0}
-  playerRb: {fileID: 0}
+  sizeChanger: {fileID: 0}
+  boxAction: {fileID: 0}
   CrateBox: {fileID: 8340019243698282169}
   PlayerCollider: {fileID: 0}
   CrateCollider: {fileID: 3207871254189588644}
-  isPush: 0
-  canMove: 0
-  canBreak: 0
+  PlayerRigidbody: {fileID: 0}
 --- !u!65 &3207871254189588644
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -183,3 +168,17 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
+--- !u!114 &-4442558648654098836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8340019243698282169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f0d45da964986940aa035327e4bae8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoxAction
+  crateRigidbody: {fileID: 0}
+  sizeChanger: {fileID: 0}
