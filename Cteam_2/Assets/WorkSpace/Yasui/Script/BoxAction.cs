@@ -6,11 +6,11 @@ using UnityEngine.UIElements;
 public class BoxAction : MonoBehaviour
 {
     [SerializeField] private Rigidbody crateRigidbody;
-    [SerializeField] private SizeChanger sizeChanger;
+    [SerializeField] private PlayerSize size;
 
     private void OnCollisionEnter(Collision other)
     {
         // PlayerSize = 0 では箱を押せないようにする
-        crateRigidbody.isKinematic = sizeChanger.PlayerSize == 0;
+        crateRigidbody.isKinematic = size.Level == 0;
     }
 }

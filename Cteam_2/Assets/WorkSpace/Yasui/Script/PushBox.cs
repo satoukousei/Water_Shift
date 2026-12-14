@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public class PushBox : MonoBehaviour
 {
-    [SerializeField] private SizeChanger sizeChanger;
+    [SerializeField] private PlayerSize playerSize;
     [SerializeField] private BoxAction boxAction;
     [SerializeField] private GameObject CrateBox;         //壊される対象の箱を設定
     [SerializeField] private Collider PlayerCollider;     //壊す(プレイヤーの当たり判定)を設定
@@ -41,8 +41,8 @@ public class PushBox : MonoBehaviour
             hit.collider.gameObject == CrateCollider.gameObject;
 
         //箱が押されていないかつ触れた最初の箱でかつ高さが3m以上かつ中、大のサイズのときに箱を壊せるようにする
-        if (!isPush && isFirstCrateBelow && height >= 3.0f && sizeChanger.PlayerSize == 1 ||
-            !isPush && isFirstCrateBelow && height >= 3.0f && sizeChanger.PlayerSize == 2)
+        if (!isPush && isFirstCrateBelow && height >= 3.0f && playerSize.Level == 1 ||
+            !isPush && isFirstCrateBelow && height >= 3.0f && playerSize.Level == 2)
         {
             canBreak = true;
         }
