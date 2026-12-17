@@ -9,7 +9,6 @@ public class ModelChanger : MonoBehaviour
     [SerializeField] private GameObject model3_steam;
     [SerializeField] private WaterMove water;
     [SerializeField] private SteamPlayerMove steam;
-    [SerializeField] private PlayerMove ice;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -25,7 +24,6 @@ public class ModelChanger : MonoBehaviour
         model1_ice.SetActive(true);
         model2_water.SetActive(false);
         model3_steam.SetActive(false);
-        ice.IceRbSwitch();
     }
  public void ChangeModel_water()
     {

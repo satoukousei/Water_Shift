@@ -4,30 +4,19 @@ using UnityEngine.InputSystem;
 
 public class playerInvincible : MonoBehaviour
 {
+    [Header("無敵用設定")]
     [SerializeField] private float playerHP;
     [SerializeField] private bool isInvincible;
     [SerializeField] private float curentTime;
-    [SerializeField] private float invincibleTime;
-    void Start()
-    {
-        
-    }
+    [SerializeField] public float invincibleTime;
 
     void Update()
     {
-        //仮にダメージ判定を作る(Enterキー)
-        if (Keyboard.current.enterKey.wasPressedThisFrame)
-        {
-            float currentHP = playerHP;
-            if (isInvincible)
-            {
-                playerHP = currentHP;
-            }
-            else playerHP--;
+        Invincible();
+    }
 
-            isInvincible = true;
-        }
-
+    public void Invincible()
+    {
         //無敵時間の処理
         if (isInvincible)
         {
