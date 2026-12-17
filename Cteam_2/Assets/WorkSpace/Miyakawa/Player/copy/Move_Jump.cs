@@ -7,102 +7,161 @@ public class Move_Jump : MonoBehaviour
     [Header("ジャンプ力")]
     [SerializeField] private float jumpForce = 5f;
 
-    [Header("可変ジャンプ力")]
-    [SerializeField] private float holdJumpForce = 15f;
-
-    [Header("可変ジャンプ時間")]
-    [SerializeField] private float maxHoldTime = 0.2f;
+    [Header("ジャンプカット")]
+    [SerializeField] private float jumpCutMultiplier = 0.5f;
 
     [Header("接地判定")]
-    [SerializeField] private Rigidbody rb;
     [SerializeField] private LayerMask groundLayer;
-    [SerializeField] private float rayLength = 0.2f;
+    [SerializeField] private float groundCheckDistance = 0.1f;
+    [SerializeField] private float rayStartOffset = 0.05f;
 
-    [Header("InputActionを割り当て")]
-    [SerializeField] private InputActionReference playerActionRef;
+    [Header("入力")]
+    [SerializeField] private InputActionReference jumpActionReference;
+
+    private Rigidbody rb;
+    private Collider[] playerColliders;
 
     private bool isGrounded;
-    private bool isJumping;
-    private bool hasJumped;
-    private bool jumpPressed;
+    private bool jumpRequested;
+    private bool jumpReleased;
 
-    private float holdTimer;
+    private Vector3 groundCheckPosition;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        playerColliders = GetComponentsInChildren<Collider>(true);
+    }
 
     private void OnEnable()
     {
-        if (!Application.isPlaying) return;
-        if (playerActionRef == null) return;
+        if (jumpActionReference == null)
+        {
+            return;
+        }
 
-        var action = playerActionRef.action;
+        InputAction jumpAction = jumpActionReference.action;
 
-        action.started += OnJumpStarted;
-        action.canceled += OnJumpCanceled;
-        action.Enable();
+        jumpAction.started += OnJumpStarted;
+        jumpAction.canceled += OnJumpCanceled;
+        jumpAction.Enable();
     }
 
     private void OnDisable()
     {
-        if (playerActionRef == null) return;
+        if (jumpActionReference == null)
+        {
+            return;
+        }
 
-        var action = playerActionRef.action;
+        InputAction jumpAction = jumpActionReference.action;
 
-        action.started -= OnJumpStarted;
-        action.canceled -= OnJumpCanceled;
-        action.Disable();
+        jumpAction.started -= OnJumpStarted;
+        jumpAction.canceled -= OnJumpCanceled;
+        jumpAction.Disable();
     }
 
     private void Update()
     {
-        Vector3 rayOrigin = transform.position + Vector3.up * 0.1f;
-
-        isGrounded = Physics.Raycast(
-            rayOrigin,
-            Vector3.down,
-            rayLength,
-            groundLayer);
-
-        if (isGrounded)
-        {
-            hasJumped = false;
-        }
+        UpdateGroundCheck();
     }
 
     private void FixedUpdate()
     {
-        // ジャンプ開始
-        if (jumpPressed && isGrounded && !hasJumped)
+        if (jumpRequested)
         {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            jumpRequested = false;
 
-            hasJumped = true;
-            jumpPressed = false;
+            if (isGrounded)
+            {
+                Vector3 velocity = rb.linearVelocity;
+                velocity.y = 0f;
+                rb.linearVelocity = velocity;
 
-            holdTimer = 0f;
+                rb.AddForce(
+                    Vector3.up * jumpForce,
+                    ForceMode.Impulse);
+            }
         }
 
-        // 可変ジャンプ
-        if (hasJumped &&
-            isJumping &&
-            holdTimer < maxHoldTime)
+        if (jumpReleased)
         {
-            rb.AddForce(
-                Vector3.up * holdJumpForce,
-                ForceMode.Force);
+            jumpReleased = false;
 
-            holdTimer += Time.fixedDeltaTime;
+            if (rb.linearVelocity.y > 0f)
+            {
+                Vector3 velocity = rb.linearVelocity;
+                velocity.y *= jumpCutMultiplier;
+                rb.linearVelocity = velocity;
+            }
         }
     }
 
-    private void OnJumpStarted(InputAction.CallbackContext ctx)
+    private void UpdateGroundCheck()
     {
-        isJumping = true;
-        jumpPressed = true;
+        if (!TryGetPlayerBounds(out Bounds bounds))
+        {
+            isGrounded = false;
+            return;
+        }
+
+        groundCheckPosition = new Vector3(
+            bounds.center.x,
+            bounds.min.y + rayStartOffset,
+            bounds.center.z);
+
+        float rayDistance = rayStartOffset + groundCheckDistance;
+
+        isGrounded = Physics.Raycast(
+            groundCheckPosition,
+            Vector3.down,
+            rayDistance,
+            groundLayer,
+            QueryTriggerInteraction.Ignore);
     }
 
-    private void OnJumpCanceled(InputAction.CallbackContext ctx)
+    private bool TryGetPlayerBounds(out Bounds combinedBounds)
     {
-        isJumping = false;
+        combinedBounds = default;
+
+        if (playerColliders == null ||
+            playerColliders.Length == 0)
+        {
+            return false;
+        }
+
+        bool hasBounds = false;
+
+        foreach (Collider playerCollider in playerColliders)
+        {
+            if (playerCollider == null ||
+                !playerCollider.enabled)
+            {
+                continue;
+            }
+
+            if (!hasBounds)
+            {
+                combinedBounds = playerCollider.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                combinedBounds.Encapsulate(playerCollider.bounds);
+            }
+        }
+
+        return hasBounds;
+    }
+
+    private void OnJumpStarted(InputAction.CallbackContext context)
+    {
+        jumpRequested = true;
+        jumpReleased = false;
+    }
+
+    private void OnJumpCanceled(InputAction.CallbackContext context)
+    {
+        jumpReleased = true;
     }
 }
-
-
