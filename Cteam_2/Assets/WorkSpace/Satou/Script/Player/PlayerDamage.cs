@@ -6,6 +6,11 @@ public class PlayerDamage : MonoBehaviour
     [SerializeField] private float invincibleTime = 1.0f;
     [SerializeField] private PlayerFallPoint playerFallPoint;
 
+    //追加
+    [SerializeField] PlayerDamageEffects playerDamageEffects;
+    [SerializeField] private float invinciDamageDuration = 2f;
+    //ここまで
+
     private float invincibleTimer = 0f;
 
     private void Update()
@@ -20,6 +25,9 @@ public class PlayerDamage : MonoBehaviour
     {
         if (other.CompareTag("Damage"))
         {
+            //追加
+            playerDamageEffects.StartDamageEffect(invincibleTime);
+            //ここまで
             TakeDamage();
         }
     }
