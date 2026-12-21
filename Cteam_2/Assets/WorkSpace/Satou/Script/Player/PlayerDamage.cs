@@ -7,7 +7,7 @@ public class PlayerDamage : MonoBehaviour
     [SerializeField] private PlayerFallPoint playerFallPoint;
 
     //追加
-    [SerializeField] PlayerDamageEffects playerDamageEffects;
+   // [SerializeField] PlayerDamageEffects playerDamageEffects;
     [SerializeField] private float invinciDamageDuration = 2f;
     //ここまで
 
@@ -21,12 +21,12 @@ public class PlayerDamage : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnCollisionEnter(Collision other)
     {
-        if (other.CompareTag("Damage"))
+        if (other.gameObject.CompareTag("Damage"))
         {
             //追加
-            playerDamageEffects.StartDamageEffect(invincibleTime);
+         //  playerDamageEffects.StartDamageEffect(invincibleTime);
             //ここまで
             TakeDamage();
         }
