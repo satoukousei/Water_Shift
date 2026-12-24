@@ -1,11 +1,13 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class HPGageChange : MonoBehaviour
 {
     [Header("変更前の画像")]
-    [SerializeField] private GameObject targetSprite0;
     [SerializeField] private GameObject targetSprite1;
     [SerializeField] private GameObject targetSprite2;
+    [SerializeField] private GameObject targetSprite3;
 
     [Header("変更後の画像")]
     [SerializeField] private Sprite nextSprite;
@@ -13,7 +15,24 @@ public class HPGageChange : MonoBehaviour
     [Header("取得対象のタグ")]
     [SerializeField] private string itemTag = "WaterSphere";
 
+    private Image image1;
+    private Image image2;
+    private Image image3;
+
     private int waterSphereCount;
+
+    private void Awake()
+    {
+        image1 = GetImage(targetSprite1);
+        image2 = GetImage(targetSprite2);
+        image3 = GetImage(targetSprite3);
+    }
+
+    private void Update()
+    {
+        // デバッグが不要になったら、この1行をコメントアウトする
+        HandleDebugInput();
+    }
 
     private void OnCollisionEnter(Collision collision)
     {
@@ -22,43 +41,68 @@ public class HPGageChange : MonoBehaviour
             return;
         }
 
-        waterSphereCount++;
-
-        ChangeSprite(waterSphereCount);
+        AcquireItem();
     }
 
-    private void ChangeSprite(int count)
+    private void AcquireItem()
+    {
+        waterSphereCount++;
+        ChangeImage(waterSphereCount);
+    }
+
+    private void ChangeImage(int count)
     {
         switch (count)
         {
             case 1:
-                ChangeSpriteRenderer(targetSprite0);
+                ChangeImage(image1);
                 break;
 
             case 2:
-                ChangeSpriteRenderer(targetSprite1);
+                ChangeImage(image2);
                 break;
 
             case 3:
-                ChangeSpriteRenderer(targetSprite2);
+                ChangeImage(image3);
                 break;
         }
     }
 
-    private void ChangeSpriteRenderer(GameObject targetObject)
+    private void ChangeImage(Image targetImage)
     {
-        if (targetObject == null ||
+        if (targetImage == null ||
             nextSprite == null)
         {
             return;
         }
 
-        SpriteRenderer spriteRenderer =
-            targetObject.GetComponent<SpriteRenderer>();
+        targetImage.sprite = nextSprite;
+    }
 
-        if (spriteRenderer != null)
+    private Image GetImage(GameObject targetObject)
+    {
+        if (targetObject == null)
         {
-            spriteRenderer.sprite = nextSprite;
+            return null;
+        }
+
+        return targetObject.GetComponent<Image>();
+    }
+
+    #region デバッグ用
+
+    private void HandleDebugInput()
+    {
+        if (Keyboard.current == null)
+        {
+            return;
+        }
+
+        if (Keyboard.current.pKey.wasPressedThisFrame)
+        {
+            AcquireItem();
         }
     }
+
+    #endregion
 }

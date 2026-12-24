@@ -280,6 +280,11 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2687871799880867736, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
   m_PrefabInstance: {fileID: 8225227268234312245}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &763595287 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4738054512701854807, guid: b08329647bd723848ae33d2bee37d7dc, type: 3}
+  m_PrefabInstance: {fileID: 2912720174760469214}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &822187175 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6275211667534135379, guid: b9aaf65d290fcd343a61e37e0d54b607, type: 3}
@@ -377,6 +382,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &971745796 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3269100367128107493, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+  m_PrefabInstance: {fileID: 1854675040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &971745797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971745796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23af74f1a9fb8f6489bb1ae56619f453, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HPGageChange
+  targetSprite1: {fileID: 763595287}
+  targetSprite2: {fileID: 1237870728}
+  targetSprite3: {fileID: 1257466873}
+  nextSprite: {fileID: 21300000, guid: 52cf8e0e33bd1ba4d9015faf3c3a62ce, type: 3}
+  itemTag: WaterSphere
 --- !u!114 &1142917612 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4795864968985377096, guid: 8cd25677d3afed04bae514093298df90, type: 3}
@@ -388,6 +415,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!1 &1237870728 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4541323396468090557, guid: b08329647bd723848ae33d2bee37d7dc, type: 3}
+  m_PrefabInstance: {fileID: 2912720174760469214}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1257466873 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2371247077354417101, guid: b08329647bd723848ae33d2bee37d7dc, type: 3}
+  m_PrefabInstance: {fileID: 2912720174760469214}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1364750402
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -601,6 +638,66 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8cd25677d3afed04bae514093298df90, type: 3}
+--- !u!1001 &1854675040
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3269100367128107493, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.06245
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.87747
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.60221
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5627120093356686424, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3269100367128107493, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 971745797}
+  m_SourcePrefab: {fileID: 100100000, guid: 22c8e7d40465a4e4395c8dfc59410000, type: 3}
 --- !u!1 &1869070043 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7008972177487012044, guid: 6b6cdbc51866aa2499025c80a5d94291, type: 3}
@@ -1262,6 +1359,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8991830725132117021, guid: b3d7762a04c58c5488cb8144f2e6c94a, type: 3}
+      propertyPath: m_TagString
+      value: WaterSphere
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 5477891423632079038, guid: b3d7762a04c58c5488cb8144f2e6c94a, type: 3}
@@ -1279,6 +1380,23 @@ Rigidbody:
   m_CorrespondingSourceObject: {fileID: 8969608567588510142, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
   m_PrefabInstance: {fileID: 8225227268234312245}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7476809056814939893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4568906439364898334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23af74f1a9fb8f6489bb1ae56619f453, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HPGageChange
+  targetSprite1: {fileID: 763595287}
+  targetSprite2: {fileID: 1237870728}
+  targetSprite3: {fileID: 1257466873}
+  nextSprite: {fileID: 21300000, guid: 52cf8e0e33bd1ba4d9015faf3c3a62ce, type: 3}
+  itemTag: WaterSphere
 --- !u!1001 &8225227268234312245
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1290,6 +1408,14 @@ PrefabInstance:
     - target: {fileID: 576649658123560862, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: m_Name
       value: PlayerParent2
+      objectReference: {fileID: 0}
+    - target: {fileID: 576649658123560862, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 576649658123560862, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 4640559878794071978, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
       propertyPath: jumpForce
@@ -1386,7 +1512,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 576649658123560862, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7476809056814939893}
   m_SourcePrefab: {fileID: 100100000, guid: f37e75aba9ebee3499833b30c058e1fd, type: 3}
 --- !u!1001 &8632927046278297457
 PrefabInstance:
@@ -1731,4 +1860,5 @@ SceneRoots:
   - {fileID: 1417836139}
   - {fileID: 1364750402}
   - {fileID: 2331633090402175950}
+  - {fileID: 1854675040}
   - {fileID: 2912720174760469214}
