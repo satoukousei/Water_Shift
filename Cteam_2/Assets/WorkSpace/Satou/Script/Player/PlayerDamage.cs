@@ -1,8 +1,9 @@
-using UnityEngine;
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerDamage : MonoBehaviour
 {
-    [SerializeField] private PlayerSize size;   // Inspectorで設定
+    [SerializeField] private PlayerSize size;   
     [SerializeField] private float invincibleTime = 1.0f;
     [SerializeField] private PlayerFallPoint playerFallPoint;
 
@@ -11,13 +12,55 @@ public class PlayerDamage : MonoBehaviour
     [SerializeField] private float invinciDamageDuration = 2f;
     //ここまで
 
+    [Header("ノックバック")]
+    [SerializeField] private Rigidbody rb;                   
+    [SerializeField] private float knockbackPower = 6f;     
+    [SerializeField] private float knockbackUpPower = 3f;     
+    [SerializeField] private float knockbackDuration = 0.3f; 
+
+
+    public bool IsKnockback => knockbackTimer > 0f;
+
+    [Header("左右の入力(Moveスクリプトと同じものを設定)")]
+    [SerializeField] private InputActionReference moveLeftAction;
+    [SerializeField] private InputActionReference moveRightAction;
+
+    private float lastInputX = 1f;  
     private float invincibleTimer = 0f;
+    private float knockbackTimer = 0f;
+
+    private void OnEnable()
+    {
+        if (moveLeftAction != null) moveLeftAction.action.started += OnLeftInput;
+        if (moveRightAction != null) moveRightAction.action.started += OnRightInput;
+    }
+
+    private void OnDisable()
+    {
+        if (moveLeftAction != null) moveLeftAction.action.started -= OnLeftInput;
+        if (moveRightAction != null) moveRightAction.action.started -= OnRightInput;
+    }
+
+    private void OnLeftInput(InputAction.CallbackContext ctx)
+    {
+        lastInputX = -1f;
+    }
+
+    private void OnRightInput(InputAction.CallbackContext ctx)
+    {
+        lastInputX = 1f;
+    }
 
     private void Update()
     {
         if (invincibleTimer > 0f)
         {
             invincibleTimer -= Time.deltaTime;
+        }
+
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer -= Time.deltaTime;
         }
     }
 
@@ -47,6 +90,23 @@ public class PlayerDamage : MonoBehaviour
 
         size.Shrink();
         invincibleTimer = invincibleTime;
+        Knockback();
+    }
+
+    private void Knockback()
+    {
+        // 最後に入力した向きの反対へ飛ばす
+        Vector3 direction = lastInputX > 0f ? Vector3.left : Vector3.right;
+
+        Vector3 force = direction * knockbackPower + Vector3.up * knockbackUpPower;
+        if (rb == null)
+        {
+            Debug.LogWarning("Rigidbodyが未設定なのでノックバックできません", this);
+            return;
+        }
+
+        rb.AddForce(force, ForceMode.VelocityChange);
+        knockbackTimer = knockbackDuration;
     }
 
     private void Die()
