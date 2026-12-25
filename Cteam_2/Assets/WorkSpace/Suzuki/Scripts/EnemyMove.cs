@@ -194,9 +194,7 @@ public class EnemyMove : MonoBehaviour
             splineProgress = Mathf.Clamp01(splineProgress);
         }
 
-        Vector3 localPos = splineContainer.EvaluatePosition(splineProgress);
-        Vector3 worldPos = splineContainer.transform.TransformPoint(localPos);
-        Vector3 targetPos = worldPos;
+        Vector3 targetPos = splineContainer.EvaluatePosition(splineProgress);
 
         if (rb.isKinematic)
         {
