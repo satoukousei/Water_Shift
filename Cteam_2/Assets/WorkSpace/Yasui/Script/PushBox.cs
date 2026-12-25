@@ -71,10 +71,10 @@ public class PushBox : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnCollisionEnter(Collision collision)
     {
         // プレイヤーが入ってきたときだけ処理する
-        if (other != PlayerCollider)
+        if (collision.gameObject != PlayerCollider)
             return;
 
         // 中サイズの時対象の箱(1個)だけ壊す
@@ -106,16 +106,16 @@ public class PushBox : MonoBehaviour
         }
     }
 
-    private void OnTriggerExit(Collider other)
+    private void OnCollisionExit(Collision collision)
     {
         //プレイヤー以外なら箱を壊せないようにする
-        if (other != PlayerCollider)
+        if (collision.gameObject != PlayerCollider)
         {
             canBreak = false;
         }
 
         //プレイヤー以外なら箱を壊せないようにする
-        if (other != PlayerCollider)
+        if (collision.gameObject != PlayerCollider)
         {
             canWideBreak = false;
         }
