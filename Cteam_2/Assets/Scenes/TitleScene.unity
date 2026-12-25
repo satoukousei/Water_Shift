@@ -653,6 +653,28 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7653227828430112496, guid: fe5f9078a0ea1734aa464bf3e9febd81, type: 3}
   m_PrefabInstance: {fileID: 796780220}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &796780224 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4972645442327461743, guid: fe5f9078a0ea1734aa464bf3e9febd81, type: 3}
+  m_PrefabInstance: {fileID: 796780220}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &796780226 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5523113448478938249, guid: fe5f9078a0ea1734aa464bf3e9febd81, type: 3}
+  m_PrefabInstance: {fileID: 796780220}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &876476741
 GameObject:
   m_ObjectHideFlags: 0
@@ -728,6 +750,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 876476741}
   m_CullTransparentMesh: 1
+--- !u!114 &920384883 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3134470058775341612, guid: fe5f9078a0ea1734aa464bf3e9febd81, type: 3}
+  m_PrefabInstance: {fileID: 796780220}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &1014158422
 GameObject:
   m_ObjectHideFlags: 0
@@ -876,6 +909,7 @@ GameObject:
   - component: {fileID: 1092755111}
   - component: {fileID: 1092755110}
   - component: {fileID: 1092755109}
+  - component: {fileID: 1092755112}
   m_Layer: 0
   m_Name: TitleManager
   m_TagString: Untagged
@@ -957,6 +991,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1092755112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092755108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e412a5270a602a4c81845ca21c2c97f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScaleUpButton
+  menuSelector: {fileID: 1092755109}
+  buttonImages:
+  - {fileID: 796780226}
+  - {fileID: 796780224}
+  - {fileID: 920384883}
+  selectedScale: 1.5
 --- !u!1 &1283287928
 GameObject:
   m_ObjectHideFlags: 0

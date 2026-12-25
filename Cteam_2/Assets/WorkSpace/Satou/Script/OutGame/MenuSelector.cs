@@ -34,6 +34,8 @@ public class MenuSelector : MonoBehaviour
     private MoveMode moveMode;
     private int currentIndex = 0;
 
+    public int MenuCurrentIndex => currentIndex;
+
     private int enumIndex = 1;
 
     // スティックの入力を1回の倒しにつき1回だけ反応させるためのフラグ
