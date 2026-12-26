@@ -3,7 +3,12 @@ guid: f9953baf65fe4e045b354f8f8a7f3b8e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: green_block
+    second: {fileID: 2100000, guid: 1da108e21737a3c469207698f017280f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
