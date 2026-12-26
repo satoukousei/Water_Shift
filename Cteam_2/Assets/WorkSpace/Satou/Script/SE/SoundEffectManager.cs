@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// 効果音（SE）の再生を管理する
 /// 複数のAudioSourceを順番に使い回して同時再生に対応する
+/// 移動音は専用のAudioSourceでループ再生する
 /// </summary>
 public class SoundEffectManager : MonoBehaviour
 {
@@ -17,14 +19,12 @@ public class SoundEffectManager : MonoBehaviour
     public enum SoundEffectName
     {
         StageClear,
-        BreakRock,
-        BreakWoodBox,
-        IceFalling,
-        IceSlip,
-        WaterFalling,
-        CloudsTatchCeiling,
+        Damaged,
+        GetWaterdrop,
         ButtonSelecting,
-        ButtonDecide
+        ButtonDecide,
+        Move,
+        Jump
     }
 
     private AudioSource[] audioSources = System.Array.Empty<AudioSource>();
@@ -39,6 +39,12 @@ public class SoundEffectManager : MonoBehaviour
     [SerializeField]
     private float[] seVolumes = System.Array.Empty<float>();
 
+    // 移動音のループ再生用
+    private AudioSource moveSource;
+
+    // 移動音の再生を要求しているオブジェクト
+    private readonly HashSet<Object> moveRequesters = new HashSet<Object>();
+
     /// <summary>
     /// 再生用のAudioSourceを必要な数だけ生成する
     /// </summary>
@@ -51,6 +57,10 @@ public class SoundEffectManager : MonoBehaviour
             source.playOnAwake = false;
             audioSources[i] = source;
         }
+
+        moveSource = gameObject.AddComponent<AudioSource>();
+        moveSource.playOnAwake = false;
+        moveSource.loop = true;
     }
 
     /// <summary>
@@ -64,11 +74,32 @@ public class SoundEffectManager : MonoBehaviour
         // 個別音量で再生
         float volume = seVolumes[(int)seNum];
         source.PlayOneShot(audioClips[(int)seNum], volume);
+    }
 
-        currentIndex++;
-        if (currentIndex >= audioSources.Length)
+    /// <summary>
+    /// 移動音のループ再生を開始する
+    /// </summary>
+    /// <param name="requester">再生を要求するオブジェクト</param>
+    public void StartMoveSound(Object requester)
+    {
+        moveRequesters.Add(requester);
+        if (moveSource.isPlaying) return;
+
+        moveSource.clip = audioClips[(int)SoundEffectName.Move];
+        moveSource.volume = seVolumes[(int)SoundEffectName.Move];
+        moveSource.Play();
+    }
+
+    /// <summary>
+    /// 移動音の要求を取り下げ、要求がなくなれば停止する
+    /// </summary>
+    /// <param name="requester">再生を要求したオブジェクト</param>
+    public void StopMoveSound(Object requester)
+    {
+        moveRequesters.Remove(requester);
+        if (moveRequesters.Count == 0 && moveSource != null)
         {
-            currentIndex = 0;
+            moveSource.Stop();
         }
     }
 
