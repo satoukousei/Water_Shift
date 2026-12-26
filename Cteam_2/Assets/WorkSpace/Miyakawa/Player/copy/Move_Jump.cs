@@ -18,6 +18,8 @@ public class Move_Jump : MonoBehaviour
     [Header("入力")]
     [SerializeField] private InputActionReference jumpActionReference;
 
+    [SerializeField] private SoundEffectManager soundEffectManager;
+
     private Rigidbody rb;
     private Collider[] playerColliders;
 
@@ -26,6 +28,8 @@ public class Move_Jump : MonoBehaviour
     private bool jumpReleased;
 
     private Vector3 groundCheckPosition;
+
+    private SoundEffectManager.SoundEffectName Jump = SoundEffectManager.SoundEffectName.Jump;
 
     private void Awake()
     {
@@ -45,6 +49,7 @@ public class Move_Jump : MonoBehaviour
         jumpAction.started += OnJumpStarted;
         jumpAction.canceled += OnJumpCanceled;
         jumpAction.Enable();
+
     }
 
     private void OnDisable()
@@ -81,6 +86,7 @@ public class Move_Jump : MonoBehaviour
                 rb.AddForce(
                     Vector3.up * jumpForce,
                     ForceMode.Impulse);
+                soundEffectManager.OnPlayOneShot(Jump);
             }
         }
 

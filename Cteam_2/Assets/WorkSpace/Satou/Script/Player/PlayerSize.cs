@@ -5,6 +5,7 @@ public class PlayerSize : MonoBehaviour
 {
     [Header("サイズ設定 (小, 中, 大)")]
     [SerializeField] private float[] sizeMultipliers = { 1.0f, 1.5f, 2.0f };
+    [SerializeField] private SoundEffectManager soundEffectManager;
 
     private Vector3 baseScale;
 
@@ -12,6 +13,8 @@ public class PlayerSize : MonoBehaviour
     public int MaxLevel => sizeMultipliers.Length - 1;
     public bool IsMax => Level >= MaxLevel;
     public bool IsMin => Level <= 0;
+
+    private SoundEffectManager.SoundEffectName GetWaterdrop = SoundEffectManager.SoundEffectName.GetWaterdrop;
 
     // 段階が変わったときに通知(UI更新などにも使える)
     public event Action<int> OnLevelChanged;
@@ -32,6 +35,7 @@ public class PlayerSize : MonoBehaviour
 
         Level++;
         ApplySize();
+        soundEffectManager.OnPlayOneShot(GetWaterdrop);
         return true;
     }
 

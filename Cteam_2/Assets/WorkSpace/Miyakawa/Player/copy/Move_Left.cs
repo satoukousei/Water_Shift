@@ -15,9 +15,13 @@ public class Move_Left : MonoBehaviour
     [Header("Playerを割り当て")]
     [SerializeField] private GameObject playerModel;
 
+    [SerializeField] private SoundEffectManager soundEffectManager;
+
     private bool isMoving;
     private float currentMovePower;
     private float minMovePower = 0f;
+
+    private SoundEffectManager.SoundEffectName Move = SoundEffectManager.SoundEffectName.Move;
 
     private void OnEnable()
     {
@@ -28,13 +32,21 @@ public class Move_Left : MonoBehaviour
         var action = playerActionRef.action;
         action.started += OnMoveStarted;
         action.canceled += OnMoveCanceled;
+        soundEffectManager.OnPlayOneShot(Move);
         action.Enable();
     }
 
     private void OnDisable()
     {
-        if (playerActionRef == null) return;
-
+        isMoving = false;
+        if (soundEffectManager != null)
+        {
+            soundEffectManager.StopMoveSound(this);
+        }
+        if (playerActionRef == null)
+        {
+            return;
+        }
         var action = playerActionRef.action;
         action.started -= OnMoveStarted;
         action.canceled -= OnMoveCanceled;
@@ -79,11 +91,13 @@ public class Move_Left : MonoBehaviour
     private void OnMoveStarted(InputAction.CallbackContext ctx)
     {
         isMoving = true;
+        soundEffectManager.StartMoveSound(this);
     }
 
     private void OnMoveCanceled(InputAction.CallbackContext ctx)
     {
         isMoving = false;
+        soundEffectManager.StopMoveSound(this);
     }
 }
 

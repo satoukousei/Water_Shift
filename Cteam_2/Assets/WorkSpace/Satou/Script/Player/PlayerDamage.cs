@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerDamage : MonoBehaviour
@@ -16,7 +17,9 @@ public class PlayerDamage : MonoBehaviour
     [SerializeField] private Rigidbody rb;                   
     [SerializeField] private float knockbackPower = 6f;     
     [SerializeField] private float knockbackUpPower = 3f;     
-    [SerializeField] private float knockbackDuration = 0.3f; 
+    [SerializeField] private float knockbackDuration = 0.3f;
+
+    [SerializeField] private SoundEffectManager soundEffectManager;
 
 
     public bool IsKnockback => knockbackTimer > 0f;
@@ -28,6 +31,8 @@ public class PlayerDamage : MonoBehaviour
     private float lastInputX = 1f;  
     private float invincibleTimer = 0f;
     private float knockbackTimer = 0f;
+
+    private SoundEffectManager.SoundEffectName Damage = SoundEffectManager.SoundEffectName.Damaged;
 
     private void OnEnable()
     {
@@ -90,6 +95,7 @@ public class PlayerDamage : MonoBehaviour
 
         size.Shrink();
         invincibleTimer = invincibleTime;
+        soundEffectManager.OnPlayOneShot(Damage);
         Knockback();
     }
 
