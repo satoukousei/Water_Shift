@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -45,11 +45,19 @@ public class SoundEffectManager : MonoBehaviour
     // 移動音の再生を要求しているオブジェクト
     private readonly HashSet<Object> moveRequesters = new HashSet<Object>();
 
-    /// <summary>
-    /// 再生用のAudioSourceを必要な数だけ生成する
-    /// </summary>
     private void Awake()
     {
+        Initialize();
+    }
+
+    /// <summary>
+    /// 再生用のAudioSourceを必要な数だけ生成する（2回目以降は何もしない）
+    /// Awakeより先に呼ばれた場合にも対応する
+    /// </summary>
+    private void Initialize()
+    {
+        if (moveSource != null) return;
+
         audioSources = new AudioSource[audioSourceCount];
         for (int i = 0; i < audioSourceCount; i++)
         {
@@ -69,6 +77,8 @@ public class SoundEffectManager : MonoBehaviour
     /// <param name="seNum">再生するSEの種類</param>
     public void OnPlayOneShot(SoundEffectName seNum)
     {
+        Initialize();
+
         AudioSource source = GetFreeAudioSource();
 
         // 個別音量で再生
@@ -82,6 +92,8 @@ public class SoundEffectManager : MonoBehaviour
     /// <param name="requester">再生を要求するオブジェクト</param>
     public void StartMoveSound(Object requester)
     {
+        Initialize();
+
         moveRequesters.Add(requester);
         if (moveSource.isPlaying) return;
 
